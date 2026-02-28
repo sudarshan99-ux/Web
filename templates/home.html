@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg,#1F3864,#2E75B6);">
+  <div class="container py-4">
+    <h1 class="display-4 fw-bold mb-3"><i class="bi bi-book-half"></i> Discover Your Next Great Read</h1>
+    <p class="lead mb-4">Browse thousands of books across every genre. Fast delivery across Nepal.</p>
+    <a href="{{ url_for('books.book_list') }}" class="btn btn-warning btn-lg px-5 me-2">
+      <i class="bi bi-grid"></i> Browse All Books
+    </a>
+    {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-5">
+      <i class="bi bi-person-plus"></i> Join Free
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CATEGORIES ROW -->
+<section class="py-4 bg-light border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      {% for cat in categories %}
+      <a href="{{ url_for('books.book_list', category=cat.id) }}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-tag"></i> {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED BOOKS -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="fw-bold mb-4 text-center" style="color:#1F3864;">📚 Featured Books</h2>
+    {% if books %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for book in books %}
+      <div class="col">
+        <div class="card h-100 shadow-sm book-card">
+          <div class="book-img-container">
+            {% if book.image_url %}
+              <img src="{{ book.image_url }}" class="card-img-top book-img" alt="{{ book.title }}">
+            {% else %}
+              <div class="book-img-placeholder d-flex align-items-center justify-content-center">
+                <i class="bi bi-book display-4 text-white"></i>
+              </div>
+            {% endif %}
+          </div>
+          <div class="card-body d-flex flex-column">
+            <h6 class="card-title fw-bold mb-1">{{ book.title }}</h6>
+            <p class="text-muted small mb-2">by {{ book.author }}</p>
+            <div class="mt-auto">
+              <p class="fw-bold text-primary mb-2">Rs. {{ "%.0f"|format(book.price) }}</p>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('books.book_detail', book_id=book.id) }}" class="btn btn-outline-primary btn-sm flex-grow-1">Details</a>
+                <form action="{{ url_for('cart.add_to_cart', book_id=book.id) }}" method="post">
+                  <button class="btn btn-warning btn-sm"><i class="bi bi-cart-plus"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('books.book_list') }}" class="btn btn-primary px-5">View All Books</a>
+    </div>
+    {% else %}
+    <p class="text-center text-muted">No books yet. <a href="{{ url_for('auth.login') }}">Admin can add books.</a></p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- WHY BOOKNEST -->
+<section class="py-5 bg-light">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-4" style="color:#1F3864;">Why Choose BookNest?</h2>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="p-4"><i class="bi bi-truck display-4 text-primary"></i>
+          <h5 class="mt-2">Fast Delivery</h5><p class="text-muted">Delivered across Nepal within 3-5 days.</p></div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4"><i class="bi bi-shield-check display-4 text-success"></i>
+          <h5 class="mt-2">Secure Payments</h5><p class="text-muted">Your transactions are always safe.</p></div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4"><i class="bi bi-collection display-4 text-warning"></i>
+          <h5 class="mt-2">Huge Selection</h5><p class="text-muted">Thousands of titles across all genres.</p></div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4"><i class="bi bi-headset display-4 text-danger"></i>
+          <h5 class="mt-2">24/7 Support</h5><p class="text-muted">We're here whenever you need help.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('books.book_list') }}">Books</a></li>
+      <li class="breadcrumb-item active">{{ book.title[:30] }}...</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-md-4 text-center">
+      {% if book.image_url %}
+        <img src="{{ book.image_url }}" class="img-fluid rounded shadow" style="max-height:400px;" alt="{{ book.title }}">
+      {% else %}
+        <div class="book-img-placeholder rounded d-flex align-items-center justify-content-center" style="height:300px;background:#1F3864;">
+          <i class="bi bi-book display-1 text-white"></i>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-md-8">
+      <span class="badge bg-primary mb-2">{{ book.category.name if book.category else 'Uncategorized' }}</span>
+      <h2 class="fw-bold" style="color:#1F3864;">{{ book.title }}</h2>
+      <p class="text-muted fs-5">by <strong>{{ book.author }}</strong></p>
+      <h3 class="text-primary fw-bold my-3">Rs. {{ "%.0f"|format(book.price) }}</h3>
+      <p class="mb-3">
+        {% if book.stock > 0 %}
+          <span class="badge bg-success"><i class="bi bi-check-circle"></i> In Stock ({{ book.stock }} available)</span>
+        {% else %}
+          <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Out of Stock</span>
+        {% endif %}
+      </p>
+      <p class="text-muted">{{ book.description or 'No description available.' }}</p>
+      <hr>
+      {% if book.stock > 0 %}
+      <form action="{{ url_for('cart.add_to_cart', book_id=book.id) }}" method="post" class="d-flex gap-3 align-items-center">
+        <label class="fw-semibold">Qty:</label>
+        <input type="number" name="qty" value="1" min="1" max="{{ book.stock }}" class="form-control" style="width:80px;">
+        <button type="submit" class="btn btn-warning btn-lg px-4">
+          <i class="bi bi-cart-plus"></i> Add to Cart
+        </button>
+      </form>
+      {% else %}
+      <button class="btn btn-secondary btn-lg" disabled>Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+  <hr class="my-5">
+  <h4 class="fw-bold mb-3" style="color:#1F3864;">You Might Also Like</h4>
+  <div class="row row-cols-2 row-cols-md-4 g-3">
+    {% for b in related %}
+    <div class="col">
+      <div class="card h-100 shadow-sm book-card">
+        <div class="book-img-container">
+          {% if b.image_url %}
+            <img src="{{ b.image_url }}" class="card-img-top book-img" alt="{{ b.title }}">
+          {% else %}
+            <div class="book-img-placeholder d-flex align-items-center justify-content-center">
+              <i class="bi bi-book display-5 text-white"></i>
+            </div>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <h6 class="fw-bold mb-1">{{ b.title[:30] }}</h6>
+          <p class="text-primary fw-bold mb-2">Rs. {{ "%.0f"|format(b.price) }}</p>
+          <a href="{{ url_for('books.book_detail', book_id=b.id) }}" class="btn btn-outline-primary btn-sm w-100">View</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

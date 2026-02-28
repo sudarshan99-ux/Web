@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+      <div class="card shadow-lg border-0">
+        <div class="card-header text-white text-center py-3" style="background:#1F3864;">
+          <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Login</h4>
+        </div>
+        <div class="card-body p-4">
+          <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" name="email" placeholder="you@email.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Password</label>
+              <input type="password" class="form-control" name="password" placeholder="Your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              <i class="bi bi-unlock"></i> Login
+            </button>
+          </form>
+          <hr>
+          <p class="text-center mb-0">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+          <div class="alert alert-info mt-3 small">
+            <strong>Demo Admin:</strong> admin@booknest.com / Admin@12345
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

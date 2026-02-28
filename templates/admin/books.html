@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Manage Books{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-md-2">
+      <div class="list-group shadow-sm">
+        <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{{ url_for('books.admin_books') }}" class="list-group-item list-group-item-action active"><i class="bi bi-book"></i> Books</a>
+        <a href="{{ url_for('admin.manage_categories') }}" class="list-group-item list-group-item-action"><i class="bi bi-tags"></i> Categories</a>
+        <a href="{{ url_for('admin.manage_orders') }}" class="list-group-item list-group-item-action"><i class="bi bi-bag"></i> Orders</a>
+        <a href="{{ url_for('admin.manage_users') }}" class="list-group-item list-group-item-action"><i class="bi bi-people"></i> Users</a>
+      </div>
+    </div>
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0" style="color:#1F3864;"><i class="bi bi-book"></i> Manage Books</h3>
+        <a href="{{ url_for('books.add_book') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Add New Book</a>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <table class="table table-hover align-middle mb-0">
+            <thead style="background:#1F3864;color:white;">
+              <tr><th>#</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th><th>Category</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for book in books %}
+              <tr>
+                <td>{{ book.id }}</td>
+                <td class="fw-semibold">{{ book.title[:40] }}</td>
+                <td>{{ book.author }}</td>
+                <td class="text-primary fw-bold">Rs. {{ "%.0f"|format(book.price) }}</td>
+                <td>
+                  {% if book.stock > 0 %}<span class="badge bg-success">{{ book.stock }}</span>
+                  {% else %}<span class="badge bg-danger">0</span>{% endif %}
+                </td>
+                <td><span class="badge bg-light text-dark">{{ book.category.name if book.category else '—' }}</span></td>
+                <td>
+                  <a href="{{ url_for('books.edit_book', book_id=book.id) }}" class="btn btn-sm btn-outline-primary me-1">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form action="{{ url_for('books.delete_book', book_id=book.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Delete this book?')">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No books yet. <a href="{{ url_for('books.add_book') }}">Add one!</a></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

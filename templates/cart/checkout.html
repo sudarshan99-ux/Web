@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4" style="color:#1F3864;"><i class="bi bi-credit-card"></i> Checkout</h2>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold" style="background:#1F3864;color:white;">Shipping Information</div>
+        <div class="card-body">
+          <form id="checkoutForm" action="{{ url_for('cart.checkout') }}" method="post">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Full Name</label>
+              <input type="text" class="form-control" name="name" value="{{ current_user.username }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Phone Number</label>
+              <input type="text" class="form-control" name="phone" placeholder="98XXXXXXXX" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Shipping Address</label>
+              <textarea class="form-control" name="address" rows="3" placeholder="Street, City, District, Province" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Payment Method</label>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="payment" value="cod" checked>
+                <label class="form-check-label">Cash on Delivery</label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">
+              <i class="bi bi-bag-check"></i> Place Order (Rs. {{ "%.0f"|format(total) }})
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold" style="background:#1F3864;color:white;">Your Items</div>
+        <div class="card-body">
+          {% for item in items %}
+          <div class="d-flex justify-content-between mb-2">
+            <span>{{ item.book.title[:25] }}... x{{ item.qty }}</span>
+            <span class="fw-bold">Rs. {{ "%.0f"|format(item.subtotal) }}</span>
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex justify-content-between fw-bold fs-5">
+            <span>Total</span>
+            <span class="text-primary">Rs. {{ "%.0f"|format(total) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
